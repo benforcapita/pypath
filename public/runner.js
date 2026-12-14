@@ -16,14 +16,19 @@ scope = {"__name__":"__main__"}
 with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
     try:
         exec(compile(source, "main.py", "exec"), scope)
-        for call, expected in json.loads(cases):
-            actual = out.getvalue().rstrip("\\n") if call == "printed output" else eval(call, scope)
-            target = eval(expected, {})
-            results.append(dict(call=call, expected=expected, actual=repr(actual)[:1000],
-                                ok=actual == target and type(actual) == type(target)))
     except BaseException:
         traceback.print_exc(limit=-4)
-        results.append(dict(ok=False, error=True))
+    else:
+        for call, expected in json.loads(cases):
+            try:
+                actual = out.getvalue().rstrip("\\n") if call == "printed output" else eval(call, scope)
+                target = eval(expected, {})
+                results.append(dict(call=call, expected=expected, actual=repr(actual)[:1000],
+                                    ok=actual == target and type(actual) == type(target)))
+            except BaseException as exc:
+                # A failing case must not prevent later requirements from running.
+                results.append(dict(call=call, expected=expected, ok=False,
+                                    actual=f"{type(exc).__name__}: {exc}"[:1000]))
 json.dumps(dict(output=out.getvalue(), results=results))
 `)
     postMessage(JSON.parse(result))

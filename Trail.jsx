@@ -14,6 +14,7 @@ import {
 import { rounds } from './rounds'
 import { Install } from './Install'
 import { VoiceLesson } from './VoiceLesson'
+import { LessonSteps } from './Checklist'
 
 export function Trail({ modules, nextLesson, completed }) {
   const [unit, setUnit] = useState(() => modules.findIndex((m) => m.title === nextLesson.topic))
@@ -107,10 +108,13 @@ export function Round({ item, lessons, complete, completed }) {
   const key = 'pypath:step:' + item.id
   const [step, setStep] = useState(() => Number(localStorage.getItem(key)) || 0)
   const [earned, setEarned] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const completedSteps = step + Number(feedback === 'correct')
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [step])
   function advance() {
+    setFeedback('')
     const next = step + 1
     if (next === steps.length) {
       setEarned(!completed(item))
@@ -129,16 +133,17 @@ export function Round({ item, lessons, complete, completed }) {
           className="meter"
           role="progressbar"
           aria-label="Lesson progress"
-          aria-valuenow={step}
+          aria-valuenow={completedSteps}
           aria-valuemin={0}
           aria-valuemax={steps.length}
         >
-          <i style={{ width: `${(step / steps.length) * 100}%` }} />
+          <i style={{ width: `${(completedSteps / steps.length) * 100}%` }} />
         </div>
         <b>
-          {step} / {steps.length}
+          {completedSteps} / {steps.length}
         </b>
       </div>
+      <LessonSteps completed={completedSteps} />
       {step === steps.length ? (
         <section className="finish">
           <img src="/study.svg" alt="" />
@@ -159,13 +164,13 @@ export function Round({ item, lessons, complete, completed }) {
           <a href="#Learn">Back to path</a>
         </section>
       ) : (
-        <Question key={step} {...{ item, step, steps, advance }} />
+        <Question key={step} {...{ item, step, steps, advance, feedback, setFeedback }} />
       )}
     </main>
   )
 }
 
-function Question({ item, step, steps, advance }) {
+function Question({ item, step, steps, advance, feedback, setFeedback }) {
   const { question, options, code, result } = steps[step]
   const build = step === 2
   const [tiles] = useState(() => {
@@ -174,7 +179,6 @@ function Question({ item, step, steps, advance }) {
     return scrambled
   })
   const [selected, setSelected] = useState([])
-  const [feedback, setFeedback] = useState('')
   const ready = selected.length === (build ? tiles.length : 1)
   const correct = feedback === 'correct'
   function check() {

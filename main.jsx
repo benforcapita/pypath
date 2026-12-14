@@ -53,6 +53,7 @@ import { Trail, Round } from './Trail.jsx'
 import { Install } from './Install.jsx'
 import { VoiceLesson } from './VoiceLesson.jsx'
 import { AudioCourse } from './AudioCourse.jsx'
+import { Checklist } from './Checklist.jsx'
 import './mobile.css'
 
 const PythonEditor = React.lazy(() => import('./PythonEditor.jsx'))
@@ -628,6 +629,16 @@ function Mark({ i, marks, toggleMark }) {
 }
 function Editor({ item, complete, completed, marks, toggleMark, tab }) {
   const [code, setCode] = useSaved('code:' + item.id, item.starter)
+  const [checks, setChecks] = useSaved('checks:' + item.id, [])
+  const checklist = useRef(null)
+  const lab = useRef(null)
+  const passed = checks.filter((r) => r.ok).length
+  function updateCode(value) {
+    if (value === code) return
+    setCode(value)
+    if (checks.length) setChecks([])
+    setResult(null)
+  }
   const [notes, setNotes] = useSaved('notes:' + item.id, '')
   const [result, setResult] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -666,6 +677,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
     job.onmessage = ({ data }) => {
       stop()
       const pass = submit && data.results.length === item.tests.length && data.results.every((r) => r.ok)
+      if (submit) setChecks(data.results)
       if (pass) complete()
       setResult({ ...data, pass, submit })
     }
@@ -707,13 +719,16 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
           )}
           <h4>{challenge ? 'Problem' : 'Your task'}</h4>
           <p>{item.task}</p>
-          <h4>Expected results</h4>
-          <pre>
-            {item.tests
-              .slice(0, 2)
-              .map(([call, value]) => `${call}  →  ${value}`)
-              .join('\n')}
-          </pre>
+          <div ref={checklist} className="checklistTarget" tabIndex={-1}>
+            <Checklist
+              item={item}
+              checks={checks}
+              onEdit={() => {
+                lab.current.scrollIntoView({ block: 'start' })
+                lab.current.querySelector('.cm-content')?.focus({ preventScroll: true })
+              }}
+            />
+          </div>
           <details>
             <summary>
               <Lightbulb />
@@ -754,7 +769,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
             />
           </details>
         </article>
-        <section className="card lab">
+        <section className="card lab" ref={lab}>
           <div className="row filename">
             <span>
               <Terminal /> main.py
@@ -770,14 +785,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
             </button>
           </div>
           <React.Suspense fallback={<pre>Opening Python editor…</pre>}>
-            <PythonEditor
-              value={code}
-              onChange={(s) => {
-                setCode(s)
-                setResult(null)
-              }}
-              editable={!busy}
-            />
+            <PythonEditor value={code} onChange={updateCode} editable={!busy} />
           </React.Suspense>
           <div className="actions">
             {busy ? (
@@ -797,8 +805,8 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
                   Run code
                 </button>
                 <button className="primary" onClick={() => run(true)}>
-                  Submit
-                  <ArrowRight />
+                  Check code
+                  <Check />
                 </button>
               </>
             )}
@@ -808,13 +816,15 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
             {busy ? (
               'Running Python…'
             ) : !result ? (
-              'Use Run code to see print output. Submit runs the tests.'
+              'Run code to see output. Check code tests every requirement.'
             ) : (
               <>
                 {result.pass ? (
                   <strong>All checks passed!</strong>
                 ) : result.submit && result.results.length > 0 ? (
-                  <b>Some checks failed. Try again.</b>
+                  <b>
+                    {passed} of {item.tests.length} requirements passed. Try again.
+                  </b>
                 ) : null}
                 {(result.output || !result.results.length) && (
                   <pre>
@@ -822,7 +832,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
                   </pre>
                 )}
                 {result.results
-                  .filter((r) => !r.error)
+                  .filter((r) => !result.submit || !r.ok)
                   .map((r, i) => (
                     <div key={i} className={'check ' + (r.ok ? 'yes' : 'no')}>
                       {r.ok ? <Check /> : <X />}
@@ -833,6 +843,17 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
                     </div>
                   ))}
               </>
+            )}
+            {!busy && (
+              <button
+                className="reviewChecks"
+                onClick={() => {
+                  checklist.current.scrollIntoView({ block: 'start' })
+                  checklist.current.focus({ preventScroll: true })
+                }}
+              >
+                View task checklist · {passed}/{item.tests.length}
+              </button>
             )}
             {completed(item) && (
               <a className="primary" href={next ? '#' + next.id : '#Learn'}>
@@ -850,7 +871,8 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
           <button
             className="primary"
             onClick={() => {
-              setCode(item.starter)
+              updateCode(item.starter)
+              setChecks([])
               setResult(null)
               setReset(false)
             }}

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { rounds } from './rounds.js'
 import { narration } from './narration.js'
 import { recaps } from './recaps.js'
+import { requirements } from './requirements.js'
 import { statSync } from 'node:fs'
 
 const lessons = items.filter((item) => item.kind === 'Lesson')
@@ -31,6 +32,11 @@ output.getvalue().strip() or str(answer)`)
 assert.equal(new Set(items.map((i) => i.id)).size, items.length)
 let count = 0
 for (const item of items) {
+  assert.equal(requirements[item.id]?.length, item.tests.length, `Checklist mismatch: ${item.id}`)
+  assert.ok(
+    requirements[item.id].every((label) => label.trim()),
+    `Empty requirement: ${item.id}`,
+  )
   py.globals.set('solution', item.solution)
   py.runPython(`import io, contextlib
 scope = {"__name__":"__main__"}

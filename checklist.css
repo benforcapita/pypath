@@ -1,0 +1,139 @@
+.checklist {
+  margin: 20px 0;
+  background: #f8fbfa;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 16px 0;
+}
+.checklist .row {
+  flex-wrap: wrap;
+}
+.checklist h4 {
+  margin: 0;
+}
+.checklist strong,
+.checklist button,
+.reviewChecks {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+}
+.checklist .meter {
+  height: 6px;
+  margin: 12px 0;
+}
+.checklist details {
+  padding: 0;
+}
+.checklist summary {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr) 16px;
+  min-height: 48px;
+  line-height: 1.45;
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  gap: 10px;
+  padding: 10px 0;
+}
+.checklist summary:after,
+.checklist details[open] summary:after {
+  display: none;
+}
+.checklist summary > svg {
+  width: 16px;
+  color: var(--muted);
+}
+.checklist details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.checklist pre {
+  font-size: 13px;
+  margin: 0 0 12px;
+  padding: 10px;
+}
+.boxCheck {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  border: 2px solid #a3b5b1;
+  background: white;
+}
+.boxCheck svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.checklist .Passed summary,
+.lessonSteps .Passed {
+  color: var(--green);
+}
+.Passed .boxCheck {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.Failed .boxCheck {
+  color: #b43c23;
+  border-color: #d96044;
+  background: #ffebe6;
+}
+.Failed summary {
+  color: #a73822;
+}
+.checklist button,
+.reviewChecks {
+  display: block;
+  min-height: 44px;
+}
+.checklist button {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+}
+.checklistTarget,
+.lab {
+  scroll-margin-block: 18px 100px;
+}
+.lessonSteps {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  list-style: none;
+  padding: 0 22px;
+  margin: 0 0 7px;
+}
+.lessonSteps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.lessonSteps [aria-current] {
+  color: var(--ink);
+}
+.lessonSteps [aria-current] .boxCheck {
+  border-color: var(--green);
+  background: var(--mint);
+}
+@media (max-width: 380px) {
+  .lessonSteps li {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .lessonSteps {
+    padding-inline: 14px;
+  }
+  .checklist {
+    padding-inline: 12px;
+  }
+  .workspace .actions {
+    gap: 12px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}

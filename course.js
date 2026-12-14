@@ -57,7 +57,7 @@ lesson(
   'Python reads statements from top to bottom. Text goes inside matching quotes. Give a value a name with =, then pass that name to print() to see it in the console. Lines starting with # are comments for humans.',
   `message = "Hello, Ada!"
 print(message)  # Hello, Ada!`,
-  'Create a variable named greeting containing exactly Hello, Python! Then print it. Run your code to see the output and submit to check your variable.',
+  'Create a variable named greeting containing exactly Hello, Python! Then print it. Run your code to see the output, then choose Check code.',
   'greeting',
   `greeting = "Hello, Python!"\nprint(greeting)`,
   `greeting=>'Hello, Python!';printed output=>'Hello, Python!'`,
