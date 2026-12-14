@@ -15,6 +15,7 @@ import { rounds } from './rounds'
 import { Install } from './Install'
 import { VoiceLesson } from './VoiceLesson'
 import { LessonSteps } from './Checklist'
+import { OperatorButton } from './Operators.jsx'
 import { introductions } from './introductions'
 
 export function LessonGoal({ item }) {
@@ -249,6 +250,7 @@ function Question({ item, step, steps, advance, feedback, setFeedback, reading, 
           <h3>How it works</h3>
           <p>{item.theory}</p>
           <pre>{item.example}</pre>
+          <OperatorButton />
           <StarterExample item={item} />
         </section>
         <footer>
@@ -271,7 +273,10 @@ function Question({ item, step, steps, advance, feedback, setFeedback, reading, 
           </a>
         </div>
         <VoiceLesson item={item} />
-        <small>{item.title}</small>
+        <div className="row">
+          <small>{item.title}</small>
+          <OperatorButton compact />
+        </div>
         <h2>{question}</h2>
         {code && <pre>{code}</pre>}
         {build && (

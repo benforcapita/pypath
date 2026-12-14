@@ -1,0 +1,187 @@
+.opDialog {
+  width: min(850px, 95vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+body:has(.opDialog[open]) {
+  overflow: hidden;
+}
+.opSheet {
+  max-width: 1050px;
+  margin: auto;
+}
+.opHeading {
+  background: white;
+  padding: 18px 20px;
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+.opHeading h2 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+.opTools {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.opTools label {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.opTools svg {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+.opTools input {
+  padding-left: 36px;
+}
+.opTools select {
+  width: 35%;
+  max-width: 190px;
+  padding: 0 6px;
+}
+.opTools input,
+.opTools select {
+  height: 46px;
+  font-size: 16px;
+}
+.opBody {
+  background: #f5f8f6;
+  padding: 0 20px 22px;
+}
+.opBody > .row {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.opBody button,
+.opHeading a,
+.opButton {
+  font-weight: 700;
+  color: var(--green);
+  min-height: 44px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+.opButton svg {
+  width: 17px;
+}
+.filename .opButton {
+  color: #a3ffdb;
+  margin-left: auto;
+  padding: 0 10px;
+}
+.opGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 14px;
+}
+.opCard {
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.opTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.opTitle > code {
+  background: var(--mint);
+  color: #065c48;
+  border-radius: 12px;
+  min-width: 54px;
+  padding: 10px;
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.opTitle h3 {
+  font-size: 18px;
+  margin: 1px 0;
+}
+.opTitle small {
+  font-size: 10px;
+}
+.opCard p {
+  line-height: 1.5;
+  margin: 12px 0;
+  color: #384c49;
+  font-size: 15px;
+}
+.opCard pre {
+  margin: auto 0 0;
+  padding: 13px;
+  background: #153f39;
+  color: white;
+  border-radius: 10px 10px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.opResult {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 13px;
+  background: #e9f6f1;
+  color: #22564d;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 0 0 10px 10px;
+}
+.opResult code {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.opHome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-weight: 700;
+  gap: 8px;
+  min-height: 46px;
+  margin: 0 auto 12px;
+}
+@media (max-width: 540px) {
+  .opHeading,
+  .opBody {
+    padding-inline: 12px;
+  }
+  .opHeading {
+    padding-block: 10px;
+  }
+  .opHeading h2 {
+    font-size: 21px;
+  }
+  .opTools {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .opTools input {
+    font-size: 16px;
+    padding-right: 4px;
+  }
+  .opTools input::placeholder {
+    font-size: 13px;
+  }
+  .opCard {
+    padding: 14px;
+  }
+  .opHeading a {
+    font-size: 12px;
+  }
+}

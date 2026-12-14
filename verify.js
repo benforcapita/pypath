@@ -8,6 +8,7 @@ import { recaps } from './recaps.js'
 import { requirements } from './requirements.js'
 import { introductions } from './introductions.js'
 import { episodes } from './podcasts.js'
+import { operators } from './operators.js'
 import { statSync } from 'node:fs'
 
 const lessons = items.filter((item) => item.kind === 'Lesson')
@@ -33,6 +34,17 @@ console.log(
   `Found ${lessons.length} narrated lessons and ${recaps.length} audio recaps with transcripts`,
 )
 const py = await loadPyodide()
+py.globals.set('cards', JSON.stringify(operators))
+py.runPython(`import json
+class Matrix(list):
+    def __matmul__(self, other):
+        return [[sum(a*b for a,b in zip(row,col)) for col in zip(*other)] for row in self]
+for card in json.loads(cards):
+    scope = {"A": Matrix([[2]]), "B": Matrix([[3]])}
+    setup, _, expr = card["example"].rpartition("\\n")
+    exec(setup, scope)
+    assert repr(eval(expr, scope)) == card["result"], card["name"]`)
+console.log(`Verified ${operators.length} operator cards`)
 for (const [index, item] of items.filter((i) => i.kind === 'Lesson').entries()) {
   const [concept, predict, build] = rounds(index)
   py.globals.set('starter', item.starter)

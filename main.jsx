@@ -56,6 +56,7 @@ import { VoiceLesson } from './VoiceLesson.jsx'
 import { AudioCourse } from './AudioCourse.jsx'
 import { Podcasts, PodcastLink } from './Podcasts.jsx'
 import { Checklist } from './Checklist.jsx'
+import { OperatorButton, OperatorSheet } from './Operators.jsx'
 import { ProgressBackup } from './ProgressBackup.jsx'
 import './mobile.css'
 
@@ -205,7 +206,8 @@ function App() {
       setResume(current.id)
       setOpen((list) => (list.includes(current.topic) ? list : [current.topic, ...list]))
     }
-    document.title = `${current?.title || (page === 'Podcasts' ? 'Podcasts' : tab)} | PyPath`
+    const title = page === 'Operators' ? 'Python operators' : page === 'Podcasts' ? 'Podcasts' : tab
+    document.title = `${current?.title || title} | PyPath`
   }, [page])
   const matches = items.filter((i) =>
     `${i.title} ${i.kind} ${i.topic} ${i.task}`.toLowerCase().includes(query.trim().toLowerCase()),
@@ -253,6 +255,8 @@ function App() {
       <main className={'wrap ' + (current ? 'workspace' : '')}>
         {current ? (
           <Editor key={page} item={current} {...{ complete, completed, toggleMark, marks, tab }} />
+        ) : page === 'Operators' ? (
+          <OperatorSheet />
         ) : page === 'Podcasts' ? (
           <Podcasts modules={modules} />
         ) : tab === 'Listen' ? (
@@ -263,6 +267,10 @@ function App() {
         ) : tab === 'Learn' ? (
           <>
             <PodcastLink />
+            <a className="opHome" href="#Operators">
+              <BookOpen />
+              Python operator cheat sheet
+            </a>
             <Trail {...{ modules, nextLesson, completed }} />
             <section className="hero">
               <div className="eyebrow">
@@ -736,6 +744,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
           {guide && <VoiceLesson item={item} />}
           {guide && <LessonGoal item={item} />}
           {!challenge && <p>{item.theory}</p>}
+          <OperatorButton />
           {item.example && (
             <>
               <h4>{item.kind === 'Project' ? 'Build plan' : 'Example'}</h4>
@@ -800,6 +809,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
             <span>
               <Terminal /> main.py
             </span>
+            <OperatorButton compact />
             <button
               className="icon"
               title="Reset starter code"

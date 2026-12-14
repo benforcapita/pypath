@@ -77,8 +77,8 @@ lesson(
 )
 lesson(
   'Numbers & Operators',
-  'Multiplication and division bind more tightly than addition. / gives a float. For nonnegative integers, // counts complete groups and % gives the remainder. These two operations let you batch data without losing the last few records.',
-  `samples = 29\nbatch_size = 5\nfull_batches = samples // batch_size\nleftovers = samples % batch_size\nprint(full_batches, leftovers)  # 5 4`,
+  'Use * to multiply and ** to raise a number to a power. For example, 3 ** 2 means 3 * 3. Python evaluates powers before multiplication, then addition. / gives a decimal result. For positive numbers, // counts full groups and % gives the remainder.',
+  `print(3 ** 2)  # 3 * 3 = 9\nsamples = 29\nbatch_size = 5\nfull_batches = samples // batch_size\nleftovers = samples % batch_size\nprint(full_batches, leftovers)  # 5 4`,
   'There are 137 samples and 16 fit in a batch. Use arithmetic to set full_batches and leftovers.',
   'full_batches',
   `samples = 137\nfull_batches = samples // 16\nleftovers = samples % 16`,
@@ -139,13 +139,13 @@ lesson(
 )
 lesson(
   'For Loops & Ranges',
-  'A for loop visits each item in order. range(start, stop) includes start but excludes stop. An accumulator lives outside the loop and stores a running result. Return after the loop, not on the first iteration.',
-  `total = 0\nfor i in range(1, 4):\n    total += i\nprint(total)  # 6`,
-  'Return the sum of the squares from 1 through n inclusive. For n = 0 return 0.',
+  'A square is a number multiplied by itself. In Python, ** means "raised to the power of", so 3 ** 2 is 3 * 3, or 9. A for loop visits each number in turn. range(1, 4) gives 1, 2 and 3, stopping before 4. Use += to add each square to a running total.',
+  `total = 0\nfor i in range(1, 4):\n    square = i ** 2  # same as i * i\n    total += square  # total = total + square\nprint(total)  # 1 + 4 + 9 = 14`,
+  'Return the sum of the squares from 1 through n inclusive. For example, squares(3) returns 14. For n = 0 return 0.',
   'squares(n)',
   `total = 0\nfor i in range(1, n + 1):\n    total += i ** 2\nreturn total`,
   '3=>14;0=>0;5=>55',
-  'Use ** for powers. ^ is not exponentiation.',
+  'Use n + 1 as the stopping point so the loop includes n. Return the total after the loop. Use ** for powers, not ^ (bitwise XOR).',
 )
 lesson(
   'While Loops',
