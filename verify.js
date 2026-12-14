@@ -6,9 +6,14 @@ import { rounds } from './rounds.js'
 import { narration } from './narration.js'
 import { recaps } from './recaps.js'
 import { requirements } from './requirements.js'
+import { introductions } from './introductions.js'
 import { statSync } from 'node:fs'
 
 const lessons = items.filter((item) => item.kind === 'Lesson')
+for (const lesson of lessons) {
+  const [goal, why] = introductions[lesson.id] || []
+  assert.ok(goal && why && lesson.theory && lesson.example, `Incomplete introduction: ${lesson.id}`)
+}
 assert.equal(recaps.length, new Set(lessons.map((l) => l.topic)).size)
 assert.equal(new Set([...lessons, ...recaps].map((t) => t.id)).size, lessons.length + recaps.length)
 for (const lesson of [...lessons, ...recaps]) {

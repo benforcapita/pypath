@@ -42,6 +42,7 @@ import {
   Sun,
   Braces,
   Headphones,
+  HardDriveDownload,
 } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/space-grotesk'
@@ -49,11 +50,12 @@ import './practice.js'
 import { items, modules } from './course.js'
 import { guides } from './guides.js'
 import './style.css'
-import { Trail, Round } from './Trail.jsx'
+import { Trail, Round, LessonGoal } from './Trail.jsx'
 import { Install } from './Install.jsx'
 import { VoiceLesson } from './VoiceLesson.jsx'
 import { AudioCourse } from './AudioCourse.jsx'
 import { Checklist } from './Checklist.jsx'
+import { ProgressBackup } from './ProgressBackup.jsx'
 import './mobile.css'
 
 const PythonEditor = React.lazy(() => import('./PythonEditor.jsx'))
@@ -370,7 +372,7 @@ function App() {
                 })}
               </section>
               <aside>
-                <Progress completed={completed} />
+                <Progress completed={completed} onSave={() => setModal('backup')} />
                 <Install />
                 <section className="card daily">
                   <div className="row">
@@ -406,7 +408,9 @@ function App() {
       </main>
       {modal && (
         <Modal close={() => setModal('')}>
-          {modal === 'search' ? (
+          {modal === 'backup' ? (
+            <ProgressBackup />
+          ) : modal === 'search' ? (
             <>
               <h2>Search the bootcamp</h2>
               <input
@@ -457,6 +461,10 @@ function App() {
               <h2>Your profile</h2>
               <Install />
               <p>Code, notes, bookmarks and progress are saved in this browser on this device.</p>
+              <button type="button" className="backupLink" onClick={() => setModal('backup')}>
+                <HardDriveDownload />
+                Save progress or restore
+              </button>
               <label>
                 Display name
                 <input name="display" defaultValue={name} required maxLength={32} />
@@ -470,12 +478,18 @@ function App() {
   )
 }
 
-function Progress({ completed }) {
+function Progress({ completed, onSave }) {
   const n = items.filter(completed).length,
     percent = Math.round((n / items.length) * 100)
   return (
     <section className="card progress">
-      <h3>Your progress</h3>
+      <div className="row">
+        <h3>Your progress</h3>
+        <button className="backupLink" onClick={onSave}>
+          <HardDriveDownload />
+          Save progress
+        </button>
+      </div>
       <div className="overview">
         <div className="ring" style={{ '--percent': `${percent}%` }}>
           <b>{percent}%</b>
@@ -710,6 +724,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
             </a>
           )}
           {guide && <VoiceLesson item={item} />}
+          {guide && <LessonGoal item={item} />}
           {!challenge && <p>{item.theory}</p>}
           {item.example && (
             <>

@@ -4,7 +4,7 @@ import {
   Check,
   ChevronDown,
   CodeXml,
-  Lightbulb,
+  BookOpen,
   Play,
   Star,
   Trophy,
@@ -15,6 +15,19 @@ import { rounds } from './rounds'
 import { Install } from './Install'
 import { VoiceLesson } from './VoiceLesson'
 import { LessonSteps } from './Checklist'
+import { introductions } from './introductions'
+
+export function LessonGoal({ item }) {
+  const [goal, why] = introductions[item.id]
+  return (
+    <div className="lessonGoal">
+      <strong>What you'll learn</strong>
+      <p>{goal}</p>
+      <strong>Why it matters</strong>
+      <p>{why}</p>
+    </div>
+  )
+}
 
 export function Trail({ modules, nextLesson, completed }) {
   const [unit, setUnit] = useState(() => modules.findIndex((m) => m.title === nextLesson.topic))
@@ -107,12 +120,17 @@ export function Round({ item, lessons, complete, completed }) {
   const steps = rounds(index)
   const key = 'pypath:step:' + item.id
   const [step, setStep] = useState(() => Number(localStorage.getItem(key)) || 0)
+  const [reading, setReading] = useState(() => localStorage.getItem(key) === null)
   const [earned, setEarned] = useState(false)
   const [feedback, setFeedback] = useState('')
   const completedSteps = step + Number(feedback === 'correct')
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [step])
+  }, [step, reading])
+  function practice() {
+    localStorage.setItem(key, step)
+    setReading(false)
+  }
   function advance() {
     setFeedback('')
     const next = step + 1
@@ -129,21 +147,29 @@ export function Round({ item, lessons, complete, completed }) {
         <a href="#Learn" aria-label="Exit lesson">
           <X />
         </a>
-        <div
-          className="meter"
-          role="progressbar"
-          aria-label="Lesson progress"
-          aria-valuenow={completedSteps}
-          aria-valuemin={0}
-          aria-valuemax={steps.length}
-        >
-          <i style={{ width: `${(completedSteps / steps.length) * 100}%` }} />
-        </div>
-        <b>
-          {completedSteps} / {steps.length}
-        </b>
+        {reading ? (
+          <small>
+            Lesson {index + 1} of {lessons.length}
+          </small>
+        ) : (
+          <>
+            <div
+              className="meter"
+              role="progressbar"
+              aria-label="Lesson progress"
+              aria-valuenow={completedSteps}
+              aria-valuemin={0}
+              aria-valuemax={steps.length}
+            >
+              <i style={{ width: `${(completedSteps / steps.length) * 100}%` }} />
+            </div>
+            <b>
+              {completedSteps} / {steps.length}
+            </b>
+          </>
+        )}
       </div>
-      <LessonSteps completed={completedSteps} />
+      {!reading && <LessonSteps completed={completedSteps} />}
       {step === steps.length ? (
         <section className="finish">
           <img src="/study.svg" alt="" />
@@ -164,13 +190,16 @@ export function Round({ item, lessons, complete, completed }) {
           <a href="#Learn">Back to path</a>
         </section>
       ) : (
-        <Question key={step} {...{ item, step, steps, advance, feedback, setFeedback }} />
+        <Question
+          key={step}
+          {...{ item, step, steps, advance, feedback, setFeedback, reading, setReading, practice }}
+        />
       )}
     </main>
   )
 }
 
-function Question({ item, step, steps, advance, feedback, setFeedback }) {
+function Question({ item, step, steps, advance, feedback, setFeedback, reading, setReading, practice }) {
   const { question, options, code, result } = steps[step]
   const build = step === 2
   const [tiles] = useState(() => {
@@ -191,22 +220,39 @@ function Question({ item, step, steps, advance, feedback, setFeedback }) {
     const ok = selected.every((n, i) => tiles[n] === options[i])
     setFeedback(ok ? 'correct' : 'wrong')
   }
+  if (reading)
+    return (
+      <>
+        <section className="question lessonIntro">
+          <small>{item.topic}</small>
+          <h1>{item.title}</h1>
+          <VoiceLesson item={item} />
+          <LessonGoal item={item} />
+          <h3>How it works</h3>
+          <p>{item.theory}</p>
+          <pre>{item.example}</pre>
+        </section>
+        <footer>
+          <button className="primary" onClick={practice}>
+            {step || selected.length ? 'Resume practice' : 'Start practice'} <ArrowRight />
+          </button>
+        </footer>
+      </>
+    )
   return (
     <>
       <section className="question">
         <div className="row">
-          <small>{item.title}</small>
+          <button className="reviewLesson" onClick={() => setReading(true)}>
+            <BookOpen />
+            Review lesson
+          </button>
           <a href={'#' + item.id}>
             <CodeXml /> Editor
           </a>
         </div>
         <VoiceLesson item={item} />
-        {step === 0 && (
-          <div className="explain">
-            <Lightbulb />
-            {item.theory}
-          </div>
-        )}
+        <small>{item.title}</small>
         <h2>{question}</h2>
         {code && <pre>{code}</pre>}
         {build && (
