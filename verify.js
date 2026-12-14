@@ -4,14 +4,19 @@ import { loadPyodide } from 'pyodide'
 import assert from 'node:assert/strict'
 import { rounds } from './rounds.js'
 import { narration } from './narration.js'
+import { recaps } from './recaps.js'
 import { statSync } from 'node:fs'
 
 const lessons = items.filter((item) => item.kind === 'Lesson')
-for (const lesson of lessons) {
-  assert.ok(narration[lesson.id], `Missing transcript: ${lesson.title}`)
+assert.equal(recaps.length, new Set(lessons.map((l) => l.topic)).size)
+assert.equal(new Set([...lessons, ...recaps].map((t) => t.id)).size, lessons.length + recaps.length)
+for (const lesson of [...lessons, ...recaps]) {
+  assert.ok(narration[lesson.id] || lesson.text, `Missing transcript: ${lesson.title}`)
   assert.ok(statSync(`public/voice/${lesson.id}.mp3`).size > 0, `Missing audio: ${lesson.title}`)
 }
-console.log(`Found ${lessons.length} narrated lessons and transcripts`)
+console.log(
+  `Found ${lessons.length} narrated lessons and ${recaps.length} audio recaps with transcripts`,
+)
 const py = await loadPyodide()
 for (const [index, item] of items.filter((i) => i.kind === 'Lesson').entries()) {
   const [concept, predict, build] = rounds(index)

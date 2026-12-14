@@ -41,6 +41,7 @@ import {
   ArrowUpRight,
   Sun,
   Braces,
+  Headphones,
 } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/space-grotesk'
@@ -51,10 +52,17 @@ import './style.css'
 import { Trail, Round } from './Trail.jsx'
 import { Install } from './Install.jsx'
 import { VoiceLesson } from './VoiceLesson.jsx'
+import { AudioCourse } from './AudioCourse.jsx'
 import './mobile.css'
 
 const PythonEditor = React.lazy(() => import('./PythonEditor.jsx'))
-const navigation = { Learn: BookOpen, Practice: CodeXml, Projects: FolderKanban, Bookmarks: Bookmark }
+const navigation = {
+  Learn: BookOpen,
+  Listen: Headphones,
+  Practice: CodeXml,
+  Projects: FolderKanban,
+  Bookmarks: Bookmark,
+}
 const icons = [
   Terminal,
   Workflow,
@@ -141,7 +149,7 @@ function App() {
   const playing = lessons.find((l) => page === 'play-' + l.id)
   const current = playing || items.find((i) => i.id === page)
   const tab = current
-    ? Object.keys(navigation)[groups.findIndex((g) => g.includes(current))]
+    ? { Lesson: 'Learn', Challenge: 'Practice', Project: 'Projects' }[current.kind]
     : Object.hasOwn(navigation, page)
       ? page
       : 'Learn'
@@ -238,6 +246,8 @@ function App() {
       <main className={'wrap ' + (current ? 'workspace' : '')}>
         {current ? (
           <Editor key={page} item={current} {...{ complete, completed, toggleMark, marks, tab }} />
+        ) : tab === 'Listen' ? (
+          <AudioCourse modules={modules} />
         ) : tab === 'Learn' ? (
           <>
             <Trail {...{ modules, nextLesson, completed }} />

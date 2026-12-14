@@ -27,6 +27,27 @@ The bonus scikit-learn lab is a separate download for local Python.
 
 ## Credits
 
-English narration was generated locally from `narration.js` with Kokoro-82M
-v1.0 (af_heart, speed 0.98). The recordings are in `public/voice`.
+English narration was generated with Deepgram Aura-2 Thalia from the
+60 scripts in `narration.js` and 10 module recaps in `recaps.js`.
+Recordings are in `public/voice`. The Listen tab plays the full sequence
+or just the recaps. Playback position and history are stored on the device
+separately from exercise completion. The service worker caches the tracks.
 The original interview study guide is included as `reference.html`.
+
+## Regenerating audio (maintainers only)
+
+Run `node deepgram.js greeting` or `node deepgram.js --all` for a local
+character count. Neither command makes requests. To generate a paid sample,
+set `DEEPGRAM_API_KEY` in the ignored `.env.local` file, then run:
+
+```sh
+node --env-file=.env.local deepgram.js greeting aura-2-thalia-en --generate
+```
+
+Replace `greeting` with `--all` for the full course including recaps. Only transcripts are
+sent. New MP3s are staged under `.voice/deepgram/` by voice, lesson ID
+and script hash. Existing samples are skipped. After reviewing the new clips,
+`node deepgram.js greeting aura-2-thalia-en --install` copies the selected
+recording into `public/voice`. Use `--all` instead of `greeting` to install
+the full set. Never use a `VITE_` prefix for the
+key. Generation is separate from builds and playback.

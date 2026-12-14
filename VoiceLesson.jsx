@@ -5,7 +5,22 @@ import './voice.css'
 
 const speeds = [0.75, 1, 1.25, 1.5]
 const speedKey = 'pypath:voice-speed'
-const time = (seconds) => `0:${String(Math.floor(seconds)).padStart(2, '0')}`
+export const time = (seconds) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+
+export function useSpeed(audio) {
+  const [speed, setSpeed] = useState(() => {
+    const saved = Number(localStorage.getItem(speedKey))
+    return speeds.includes(saved) ? saved : 1
+  })
+  function changeSpeed() {
+    const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length]
+    audio.current.playbackRate = next
+    localStorage.setItem(speedKey, String(next))
+    setSpeed(next)
+  }
+  return [speed, changeSpeed]
+}
 
 export function VoiceLesson({ item }) {
   const audio = useRef(null)
@@ -16,22 +31,12 @@ export function VoiceLesson({ item }) {
   const [error, setError] = useState(false)
   const [duration, setDuration] = useState(0)
   const [position, setPosition] = useState(0)
-  const [speed, setSpeed] = useState(() => {
-    const saved = Number(localStorage.getItem(speedKey))
-    return speeds.includes(saved) ? saved : 1
-  })
+  const [speed, changeSpeed] = useSpeed(audio)
 
   useEffect(() => {
     const player = audio.current
     return () => player.pause()
   }, [])
-
-  function changeSpeed() {
-    const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length]
-    audio.current.playbackRate = next
-    localStorage.setItem(speedKey, String(next))
-    setSpeed(next)
-  }
 
   function toggle() {
     const player = audio.current
