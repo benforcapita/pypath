@@ -22,7 +22,7 @@ export function useSpeed(audio) {
   return [speed, changeSpeed]
 }
 
-export function VoiceLesson({ item }) {
+export function VoiceLesson({ item, onFinish }) {
   const audio = useRef(null)
   const transcript = useId()
   const [expanded, setExpanded] = useState(false)
@@ -37,6 +37,34 @@ export function VoiceLesson({ item }) {
     const player = audio.current
     return () => player.pause()
   }, [])
+
+  // Keep a podcast segment on one source even if the offline worker takes
+  // control halfway through playback and the listener seeks ahead.
+  const podcast = Boolean(onFinish)
+  useEffect(() => {
+    if (!podcast) return
+    const player = audio.current
+    const controller = new AbortController()
+    const path = `/voice/${item.id}.mp3`
+    let url
+    fetch(path, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Clip unavailable')
+        return response.blob()
+      })
+      .then((blob) => {
+        if (controller.signal.aborted) return
+        url = URL.createObjectURL(blob)
+        player.src = url
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) player.src = path
+      })
+    return () => {
+      controller.abort()
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [item.id, podcast])
 
   function toggle() {
     const player = audio.current
@@ -60,7 +88,7 @@ export function VoiceLesson({ item }) {
       <audio
         ref={audio}
         preload="metadata"
-        src={`/voice/${item.id}.mp3`}
+        src={podcast ? undefined : `/voice/${item.id}.mp3`}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
         onPlay={() => {
@@ -68,7 +96,10 @@ export function VoiceLesson({ item }) {
           setPlaying(true)
         }}
         onPause={() => setPlaying(false)}
-        onEnded={() => setFinished(true)}
+        onEnded={() => {
+          setFinished(true)
+          onFinish?.()
+        }}
         onError={() => {
           setPlaying(false)
           setError(true)
@@ -76,9 +107,19 @@ export function VoiceLesson({ item }) {
         }}
       />
       <div className="voiceControls">
-        <button className="listen" onClick={toggle}>
+        <button className="listen" onClick={toggle} disabled={podcast && !duration && !error}>
           <Icon fill={finished ? 'none' : 'currentColor'} />
-          {error ? 'Retry' : playing ? 'Pause' : finished ? 'Replay' : position ? 'Resume' : 'Listen'}
+          {error
+            ? 'Retry'
+            : podcast && !duration
+              ? 'Loading'
+              : playing
+                ? 'Pause'
+                : finished
+                  ? 'Replay'
+                  : position
+                    ? 'Resume'
+                    : 'Listen'}
         </button>
         <input
           type="range"
@@ -111,7 +152,7 @@ export function VoiceLesson({ item }) {
       </div>
       {error && <p role="status">Audio unavailable. Read the transcript or reconnect and retry.</p>}
       <p id={transcript} hidden={!expanded}>
-        {narration[item.id]}
+        {item.text ?? narration[item.id]}
       </p>
     </section>
   )

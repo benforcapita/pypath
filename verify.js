@@ -7,9 +7,18 @@ import { narration } from './narration.js'
 import { recaps } from './recaps.js'
 import { requirements } from './requirements.js'
 import { introductions } from './introductions.js'
+import { episodes } from './podcasts.js'
 import { statSync } from 'node:fs'
 
 const lessons = items.filter((item) => item.kind === 'Lesson')
+for (const episode of episodes) {
+  assert.equal(episode.parts.length, 3)
+  for (const part of episode.parts) {
+    assert.ok(part.text && part.question && part.answer && part.alternative && part.why)
+    assert.notEqual(part.answer, part.alternative)
+    assert.ok(statSync(`public/voice/${part.id}.mp3`).size > 0)
+  }
+}
 for (const lesson of lessons) {
   const [goal, why] = introductions[lesson.id] || []
   assert.ok(goal && why && lesson.theory && lesson.example, `Incomplete introduction: ${lesson.id}`)
@@ -26,6 +35,13 @@ console.log(
 const py = await loadPyodide()
 for (const [index, item] of items.filter((i) => i.kind === 'Lesson').entries()) {
   const [concept, predict, build] = rounds(index)
+  py.globals.set('starter', item.starter)
+  py.globals.set('lesson_id', item.id)
+  py.runPython(`import contextlib, io
+with contextlib.redirect_stdout(io.StringIO()):
+    scope = {}
+    exec(starter,scope)
+    assert lesson_id in scope, lesson_id`)
   for (const q of [concept, predict]) assert.equal(new Set(q.options).size, q.options.length)
   py.globals.set('snippet', predict.code)
   const result = py.runPython(`import contextlib, io

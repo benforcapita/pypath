@@ -1,3 +1,14 @@
+.starterExample summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--green);
+  min-height: 44px;
+  padding: 12px 0;
+}
+.starterExample pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .trail {
   display: none;
 }

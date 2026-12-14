@@ -1,6 +1,7 @@
 import './practice.js'
 import { items } from './course.js'
 import { recaps } from './recaps.js'
+import { episodes } from './podcasts.js'
 
 const prefix = 'pypath:'
 const activities = new Map(items.map((item) => [item.id, item]))
@@ -13,6 +14,16 @@ const list = (value, valid) =>
 
 function validEntry(key, value) {
   switch (key) {
+    case 'podcasts':
+      return (
+        !!value &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        Object.entries(value).every(
+          ([id, n]) =>
+            Number.isInteger(n) && n >= 0 && episodes.some((ep) => ep.id === id && n <= ep.parts.length),
+        )
+      )
     case 'name':
       return text(value) && value.length > 0 && value.length <= 32
     case 'resume':
@@ -85,6 +96,11 @@ export function parseBackup(json) {
 export function restore(storage, data, preferBackup) {
   const current = snapshot(storage).data
   const merged = { ...current, ...data }
+  if ('podcasts' in merged) {
+    merged.podcasts = Object.fromEntries(
+      episodes.map(({ id }) => [id, Math.max(current.podcasts?.[id] || 0, data.podcasts?.[id] || 0)]),
+    )
+  }
   for (const key of sets) merged[key] = [...new Set([...(current[key] || []), ...(data[key] || [])])]
   for (const id of activities.keys()) {
     const code = `code:${id}`,

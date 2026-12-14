@@ -29,6 +29,24 @@ export function LessonGoal({ item }) {
   )
 }
 
+export function StarterExample({ item }) {
+  return (
+    <details className="starterExample">
+      <summary>Starter code and field names</summary>
+      <p>
+        {item.id === 'greeting' ? 'Edit the greeting text.' : 'Replace each ... with your code.'} Keep
+        the names shown here.
+      </p>
+      <pre>{item.starter}</pre>
+      {item.starter.startsWith('def ') && (
+        <pre>
+          {item.tests[0][0]} → {item.tests[0][1]}
+        </pre>
+      )}
+    </details>
+  )
+}
+
 export function Trail({ modules, nextLesson, completed }) {
   const [unit, setUnit] = useState(() => modules.findIndex((m) => m.title === nextLesson.topic))
   const { title, lessons } = modules[unit]
@@ -231,6 +249,7 @@ function Question({ item, step, steps, advance, feedback, setFeedback, reading, 
           <h3>How it works</h3>
           <p>{item.theory}</p>
           <pre>{item.example}</pre>
+          <StarterExample item={item} />
         </section>
         <footer>
           <button className="primary" onClick={practice}>

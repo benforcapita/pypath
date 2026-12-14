@@ -1,3 +1,5 @@
+import { lessonStarter } from './starters.js'
+
 export const modules = []
 export const items = []
 export function module(title, description) {
@@ -25,8 +27,8 @@ export function lesson(
       .map((line) => indent + line)
       .join('\n')
   const starter =
-    id === 'greeting'
-      ? 'greeting = "Hello, Ada!"\nprint(greeting)'
+    kind === 'Lesson'
+      ? lessonStarter(id, prefix)
       : prefix + indent + '# Write your code here\n' + indent + (prefix ? 'pass' : '')
   const tests = cases.split(';').map((pair) => {
     const [args, expected] = pair.split('=>')
@@ -55,8 +57,8 @@ module('Python Fundamentals', 'Write your first program and work with values, ty
 lesson(
   'Hello, Python!',
   'Python reads statements from top to bottom. Text goes inside matching quotes. Give a value a name with =, then pass that name to print() to see it in the console. Lines starting with # are comments for humans.',
-  `message = "Hello, Ada!"
-print(message)  # Hello, Ada!`,
+  `greeting = "Hello, Ada!"
+print(greeting)  # Hello, Ada!`,
   'Create a variable named greeting containing exactly Hello, Python! Then print it. Run your code to see the output, then choose Check code.',
   'greeting',
   `greeting = "Hello, Python!"\nprint(greeting)`,
@@ -66,7 +68,7 @@ print(message)  # Hello, Ada!`,
 lesson(
   'Variables & Data Types',
   'A name refers to a value. Python tracks the type of that value, not a fixed type for the name. Integers count whole items, floats represent decimals, and booleans record True or False. Quotes turn even digits into text.',
-  `seats = 12\nprice = 3.5\nsold_out = False\nprint(type(price))`,
+  `epochs = 12\nrate = 0.01\ntraining = False\nprint(type(rate))  # <class 'float'>`,
   'Set epochs to the integer 8, rate to the decimal 0.05 and training to True.',
   'epochs',
   `epochs = 8\nrate = 0.05\ntraining = True`,
@@ -76,7 +78,7 @@ lesson(
 lesson(
   'Numbers & Operators',
   'Multiplication and division bind more tightly than addition. / gives a float. For nonnegative integers, // counts complete groups and % gives the remainder. These two operations let you batch data without losing the last few records.',
-  `images = 29\nprint(images // 5, images % 5)  # 5 4`,
+  `samples = 29\nbatch_size = 5\nfull_batches = samples // batch_size\nleftovers = samples % batch_size\nprint(full_batches, leftovers)  # 5 4`,
   'There are 137 samples and 16 fit in a batch. Use arithmetic to set full_batches and leftovers.',
   'full_batches',
   `samples = 137\nfull_batches = samples // 16\nleftovers = samples % 16`,
@@ -86,7 +88,7 @@ lesson(
 lesson(
   'Working with Strings',
   'Strings are immutable: methods return new text instead of changing the original. Chain methods from left to right. An f-string evaluates expressions inside braces, keeping numbers and text easy to combine.',
-  `name = "  ada ".strip().title()\nprint(f"{name}: {3 + 2}")`,
+  `model = "  gpt ".strip().upper()\nlabel = f"Model: {model}"\nprint(label)  # Model: GPT`,
   'Set label to the text Model: BERT by trimming and uppercasing the string " bert " and inserting it into an f-string.',
   'label',
   `model = " bert ".strip().upper()\nlabel = f"Model: {model}"`,
@@ -96,7 +98,7 @@ lesson(
 lesson(
   'Type Conversion',
   'Text from a form is still a string. Adding two strings joins them instead of doing math. Convert with int or float before computing. round(value, digits) rounds a result; binary floats can only approximate most decimal fractions.',
-  `raw = "12"\nprint(raw + raw, int(raw) + 1)  # 1212 13`,
+  `first = "12.5"\nsecond = "4"\naverage = (float(first) + int(second)) / 2\nprint(average)  # 8.25`,
   'Convert "42.5" and "8" into numbers. Set average to their arithmetic mean rounded to one decimal place.',
   'average',
   `average = round((float("42.5") + int("8")) / 2, 1)`,
@@ -106,7 +108,7 @@ lesson(
 lesson(
   'Comparisons & Booleans',
   'Use == to compare and = to assign. Both sides of and must be true; or needs at least one true side. not reverses a truth value. A chained comparison checks two bounds at once.',
-  `age = 20\nprint(18 <= age < 65 and not False)`,
+  `score = 0.9\nblocked = True\npublish = score >= 0.7 and not blocked\nprint(publish)  # False`,
   'Set score to 0.82 and blocked to False. Define publish as true only when score is at least 0.8 and blocked is false.',
   'publish',
   `score = 0.82\nblocked = False\npublish = score >= 0.8 and not blocked`,

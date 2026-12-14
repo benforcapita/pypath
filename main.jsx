@@ -50,10 +50,11 @@ import './practice.js'
 import { items, modules } from './course.js'
 import { guides } from './guides.js'
 import './style.css'
-import { Trail, Round, LessonGoal } from './Trail.jsx'
+import { Trail, Round, LessonGoal, StarterExample } from './Trail.jsx'
 import { Install } from './Install.jsx'
 import { VoiceLesson } from './VoiceLesson.jsx'
 import { AudioCourse } from './AudioCourse.jsx'
+import { Podcasts, PodcastLink } from './Podcasts.jsx'
 import { Checklist } from './Checklist.jsx'
 import { ProgressBackup } from './ProgressBackup.jsx'
 import './mobile.css'
@@ -151,11 +152,14 @@ function App() {
   const [resume, setResume] = useSaved('resume', '')
   const playing = lessons.find((l) => page === 'play-' + l.id)
   const current = playing || items.find((i) => i.id === page)
-  const tab = current
-    ? { Lesson: 'Learn', Challenge: 'Practice', Project: 'Projects' }[current.kind]
-    : Object.hasOwn(navigation, page)
-      ? page
-      : 'Learn'
+  const tab =
+    page === 'Podcasts'
+      ? 'Listen'
+      : current
+        ? { Lesson: 'Learn', Challenge: 'Practice', Project: 'Projects' }[current.kind]
+        : Object.hasOwn(navigation, page)
+          ? page
+          : 'Learn'
   const nextLesson =
     lessons.find((l) => l.id === resume && !done.includes(l.id)) ||
     lessons.find((l) => !done.includes(l.id)) ||
@@ -201,7 +205,7 @@ function App() {
       setResume(current.id)
       setOpen((list) => (list.includes(current.topic) ? list : [current.topic, ...list]))
     }
-    document.title = `${current?.title || tab} | PyPath`
+    document.title = `${current?.title || (page === 'Podcasts' ? 'Podcasts' : tab)} | PyPath`
   }, [page])
   const matches = items.filter((i) =>
     `${i.title} ${i.kind} ${i.topic} ${i.task}`.toLowerCase().includes(query.trim().toLowerCase()),
@@ -249,10 +253,16 @@ function App() {
       <main className={'wrap ' + (current ? 'workspace' : '')}>
         {current ? (
           <Editor key={page} item={current} {...{ complete, completed, toggleMark, marks, tab }} />
+        ) : page === 'Podcasts' ? (
+          <Podcasts modules={modules} />
         ) : tab === 'Listen' ? (
-          <AudioCourse modules={modules} />
+          <>
+            <PodcastLink />
+            <AudioCourse modules={modules} />
+          </>
         ) : tab === 'Learn' ? (
           <>
+            <PodcastLink />
             <Trail {...{ modules, nextLesson, completed }} />
             <section className="hero">
               <div className="eyebrow">
@@ -734,6 +744,7 @@ function Editor({ item, complete, completed, marks, toggleMark, tab }) {
           )}
           <h4>{challenge ? 'Problem' : 'Your task'}</h4>
           <p>{item.task}</p>
+          {guide && <StarterExample item={item} />}
           <div ref={checklist} className="checklistTarget" tabIndex={-1}>
             <Checklist
               item={item}
