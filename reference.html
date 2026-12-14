@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python & AI Interview Prep</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #17203a; --panel2: #1e2a4a; --line: #2a3a5f;
+    --txt: #e8ecf4; --dim: #9aa7c4; --accent: #4da3ff; --accent2: #35d0a0;
+    --warn: #ffb454; --code-bg: #0b0f1a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--txt); display: flex; min-height: 100vh; }
+
+  /* ---------- sidebar ---------- */
+  nav { width: 250px; background: var(--panel); border-right: 1px solid var(--line);
+        padding: 18px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0; }
+  nav h1 { font-size: 15px; color: var(--accent); margin-bottom: 4px; }
+  nav .sub { font-size: 11px; color: var(--dim); margin-bottom: 14px; }
+  nav a { display: flex; justify-content: space-between; align-items: center;
+          color: var(--dim); text-decoration: none; font-size: 13px;
+          padding: 7px 10px; border-radius: 8px; margin-bottom: 2px; }
+  nav a:hover { background: var(--panel2); color: var(--txt); }
+  nav a.active { background: var(--panel2); color: var(--accent); font-weight: 600; }
+  nav a .tick { color: var(--accent2); font-weight: 700; }
+  nav .navhead { font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+                 color: var(--dim); margin: 14px 10px 5px; }
+
+  /* ---------- main ---------- */
+  main { flex: 1; padding: 28px 40px 80px; max-width: 980px; }
+  .progress-wrap { background: var(--panel); border: 1px solid var(--line);
+                   border-radius: 12px; padding: 14px 18px; margin-bottom: 26px; }
+  .progress-wrap .label { font-size: 12px; color: var(--dim); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .bar { height: 8px; background: var(--code-bg); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+               width: 0%; transition: width .4s; }
+
+  section { display: none; }
+  section.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+
+  h2 { font-size: 24px; margin-bottom: 6px; }
+  h3 { font-size: 16px; color: var(--accent); margin: 22px 0 8px; }
+  p.lead { color: var(--dim); font-size: 14px; margin-bottom: 16px; }
+  p { line-height: 1.65; font-size: 14px; margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 14px 22px; font-size: 14px; line-height: 1.7; }
+  li { margin-bottom: 4px; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px;
+         background: var(--code-bg); padding: 2px 6px; border-radius: 5px; color: var(--accent2); }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+        padding: 14px 16px; overflow-x: auto; margin: 10px 0 16px;
+        font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; }
+  pre code { background: none; padding: 0; color: var(--txt); }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+          padding: 16px 18px; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } nav { width: 190px; } }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 10px 0 16px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--accent); font-weight: 600; }
+  td { color: var(--dim); }
+  td code { font-size: 12px; }
+
+  /* ---------- flashcards ---------- */
+  .flashcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+               padding: 16px 18px; margin-bottom: 12px; cursor: pointer;
+               transition: border-color .2s; }
+  .flashcard:hover { border-color: var(--accent); }
+  .flashcard .q { font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
+  .flashcard .q .hint { color: var(--warn); font-size: 11px; font-weight: 400;
+                        text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .flashcard .a { display: none; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .flashcard.revealed .a { display: block; }
+  .flashcard.revealed .hint { display: none; }
+  .flashcard .a .short { color: var(--accent2); font-style: italic; margin-bottom: 8px; }
+  .terms { margin-top: 8px; font-size: 12px; color: var(--dim); }
+  .terms code { font-size: 11px; margin-right: 3px; }
+
+  /* ---------- buttons / inputs ---------- */
+  button { background: var(--accent); color: #04121f; border: 0; border-radius: 8px;
+           padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 4px 4px 4px 0; }
+  button:hover { filter: brightness(1.15); }
+  button.ghost { background: var(--panel2); color: var(--txt); border: 1px solid var(--line); }
+  button.done-btn { background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
+  button.done-btn.done { background: var(--accent2); color: #04241a; border-color: var(--accent2); }
+  input[type=text], textarea, select {
+    background: var(--code-bg); color: var(--txt); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; width: 100%;
+    font-family: "SF Mono", Menlo, monospace; margin-bottom: 8px; }
+  .out { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+         padding: 10px 14px; font-family: "SF Mono", Menlo, monospace; font-size: 12.5px;
+         white-space: pre-wrap; margin: 8px 0 16px; min-height: 20px; color: var(--accent2); }
+
+  .tag { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+         background: var(--panel2); color: var(--warn); border-radius: 5px; padding: 2px 8px;
+         margin-left: 8px; vertical-align: middle; }
+  details { margin: 10px 0 16px; }
+  summary { cursor: pointer; color: var(--warn); font-size: 13px; font-weight: 600; padding: 4px 0; }
+  .result-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .result-row .scorebar { height: 10px; background: var(--accent); border-radius: 5px; }
+  .result-row .score { color: var(--accent2); font-family: monospace; width: 50px; }
+  svg text { fill: var(--txt); font-size: 11px; font-family: sans-serif; }
+</style>
+</head>
+<body>
+
+<nav>
+  <h1>Interview Prep</h1>
+  <div class="sub">Python · AI/LLM · VectorDB · GraphDB</div>
+
+  <div class="navhead">Python</div>
+  <a href="#" data-sec="overview">🏠 Overview <span class="tick" data-tick="overview"></span></a>
+  <a href="#" data-sec="fundamentals">📘 Fundamentals <span class="tick" data-tick="fundamentals"></span></a>
+  <a href="#" data-sec="q1">💻 Q1: Two Sum <span class="tick" data-tick="q1"></span></a>
+  <a href="#" data-sec="q2">💻 Q2: Substring <span class="tick" data-tick="q2"></span></a>
+  <a href="#" data-sec="q3">💻 Q3: Anagrams <span class="tick" data-tick="q3"></span></a>
+
+  <div class="navhead">Open Questions</div>
+  <a href="#" data-sec="llm">🤖 AI / LLM (7) <span class="tick" data-tick="llm"></span></a>
+  <a href="#" data-sec="vectordb">🧭 VectorDB (1) <span class="tick" data-tick="vectordb"></span></a>
+  <a href="#" data-sec="graphdb">🕸 GraphDB (1) <span class="tick" data-tick="graphdb"></span></a>
+</nav>
+
+<main>
+  <div class="progress-wrap">
+    <div class="label"><span>Study progress</span><span id="pct">0%</span></div>
+    <div class="bar"><div id="barfill"></div></div>
+  </div>
+
+  <!-- ==================== OVERVIEW ==================== -->
+  <section id="overview" class="active">
+    <h2>Your Assessment Structure</h2>
+    <p class="lead">3 Python coding questions · 7 open AI/LLM questions · 1 VectorDB · 1 GraphDB</p>
+
+    <div class="card">
+      <h3 style="margin-top:0">How to study</h3>
+      <ol>
+        <li><b>Fundamentals</b> — skim the cheat sheet; make sure every command looks familiar.</li>
+        <li><b>Coding questions</b> — read the problem, try it yourself, THEN reveal the solution. Run the JS version to play with inputs.</li>
+        <li><b>Flashcards</b> — read the question, answer <i>out loud</i>, then click to reveal and compare.</li>
+        <li><b>Demos</b> — play with the live VectorDB and GraphDB demos; explain to yourself what each output means.</li>
+        <li>Mark each section done — the bar above tracks progress (saved in your browser).</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Answer formula for open questions</h3>
+      <p><b>1.</b> One-sentence definition → <b>2.</b> why it exists → <b>3.</b> concrete example → <b>4.</b> trade-offs / when not to use it.</p>
+      <p style="color:var(--dim)">For coding: state approach → name complexity → handle edge cases (empty input, duplicates, negatives).</p>
+    </div>
+
+    <button class="done-btn" data-done="overview">Mark section complete</button>
+  </section>
+
+  <!-- ==================== FUNDAMENTALS ==================== -->
+  <section id="fundamentals">
+    <h2>Python Fundamentals Cheat Sheet</h2>
+    <p class="lead">Every command that shows up in interview coding questions.</p>
+
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">Strings</h3>
+        <table>
+          <tr><td><code>s[::-1]</code></td><td>reverse</td></tr>
+          <tr><td><code>s.split()</code> / <code>"-".join(lst)</code></td><td>split / join</td></tr>
+          <tr><td><code>s.lower() .upper() .strip() .replace()</code></td><td>transforms</td></tr>
+          <tr><td><code>s.find() .count() .startswith()</code></td><td>search</td></tr>
+          <tr><td><code>"a" in s</code></td><td>membership</td></tr>
+          <tr><td><code>ord() chr()</code></td><td>char ↔ code</td></tr>
+        </table>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Lists</h3>
+        <table>
+          <tr><td><code>append() pop() insert() remove()</code></td><td>mutate</td></tr>
+          <tr><td><code>sort(reverse=True)</code></td><td>in-place sort</td></tr>
+          <tr><td><code>sorted(lst, key=len)</code></td><td>new sorted list</td></tr>
+          <tr><td><code>lst[::-1] lst[1:4]</code></td><td>slicing</td></tr>
+          <tr><td><code>len() max() min() sum()</code></td><td>aggregates</td></tr>
+          <tr><td><code>[x*x for x in lst]</code></td><td>comprehension</td></tr>
+          <tr><td><code>enumerate() zip()</code></td><td>index+val, parallel</td></tr>
+        </table>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Dicts — O(1) lookup!</h3>
+        <pre><code>d = {}
+d[k] = v
+d.get(k, 0)          # safe w/ default
+k in d               # O(1) membership
+d.items()            # iterate pairs
+d.setdefault(k, []).append(v)</code></pre>
+        <p style="color:var(--dim);font-size:12px">Counting: <code>Counter("banana").most_common(1)</code></p>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Sets — dedupe + O(1) "in"</h3>
+        <pre><code>s = set([1,2,2,3])   # {1,2,3}
+s.add(x); x in s
+a & b  a | b  a - b  # intersect/union/diff</code></pre>
+        <p style="color:var(--dim);font-size:12px">"Have I seen this?" → set. "Seen + where/count" → dict.</p>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Stack / Queue / Heap</h3>
+        <pre><code>stack.append(x); stack.pop()       # LIFO
+from collections import deque
+q.append(x); q.popleft()           # FIFO
+import heapq
+heapq.heappush(h,x); heapq.heappop(h)  # min-heap</code></pre>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Sort + lambda</h3>
+        <pre><code>sorted(words, key=len)
+sorted(pairs, key=lambda p: p[0])
+max(words, key=len)</code></pre>
+        <p style="color:var(--dim);font-size:12px">Also: <code>a,b = b,a</code> swap · <code>float('inf')</code> · <code>7//2  7%2  2**10</code></p>
+      </div>
+    </div>
+
+    <h3>Big-O cheat sheet — always state it in the interview</h3>
+    <table>
+      <tr><th>Complexity</th><th>Operations</th></tr>
+      <tr><td>O(1)</td><td>dict/set lookup, append, indexing</td></tr>
+      <tr><td>O(log n)</td><td>binary search on sorted data</td></tr>
+      <tr><td>O(n)</td><td>one pass through list; list membership</td></tr>
+      <tr><td>O(n log n)</td><td>sorting</td></tr>
+      <tr><td>O(n²)</td><td>nested loops — usually brute force to optimize</td></tr>
+    </table>
+    <p><b>Golden rule:</b> the #1 optimization is replacing a nested lookup with a dict or set.</p>
+
+    <button class="done-btn" data-done="fundamentals">Mark section complete</button>
+  </section>
+
+  <!-- ==================== Q1 TWO SUM ==================== -->
+  <section id="q1">
+    <h2>Q1 — Two Sum <span class="tag">hash map pattern</span></h2>
+    <div class="card">
+      <p><b>Problem:</b> Given <code>nums</code> (list of ints) and <code>target</code>, return the <b>indices</b> of two numbers that add to target. Exactly one solution; can't reuse an element.</p>
+      <p>Example: <code>nums=[2,7,11,15], target=9 → [0,1]</code></p>
+    </div>
+
+    <details><summary>💡 Hint — think before revealing</summary>
+      <p>For each number you need <code>target - num</code>. How do you check "have I seen it before?" in O(1)?</p>
+    </details>
+
+    <details><summary>📝 Solution</summary>
+<pre><code>def two_sum(nums, target):        # O(n) time, O(n) space
+    seen = {}                     # value -> index
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in seen:    # O(1) dict lookup!
+            return [seen[complement], i]
+        seen[num] = i
+    return []</code></pre>
+      <p>Brute force is O(n²) double loop — mention it first, then optimize.</p>
+    </details>
+
+    <h3>Try it (JS version)</h3>
+    <div class="card">
+      <input type="text" id="q1nums" value="2, 7, 11, 15" placeholder="nums (comma separated)">
+      <input type="text" id="q1target" value="9" placeholder="target">
+      <button onclick="runQ1()">Run</button>
+      <div class="out" id="q1out">Press Run</div>
+    </div>
+    <button class="done-btn" data-done="q1">Mark section complete</button>
+  </section>
+
+  <!-- ==================== Q2 SUBSTRING ==================== -->
+  <section id="q2">
+    <h2>Q2 — Longest Substring Without Repeats <span class="tag">sliding window</span></h2>
+    <div class="card">
+      <p><b>Problem:</b> Given string <code>s</code>, return the length of the longest substring with no repeated characters.</p>
+      <p><code>"abcabcbb" → 3</code> ("abc") · <code>"bbbbb" → 1</code> · <code>"pwwkew" → 3</code> ("wke")</p>
+    </div>
+
+    <details><summary>💡 Hint</summary>
+      <p>Maintain a window <code>[left, right]</code> of unique chars. Expand right; when a char repeats, shrink from left. A set answers "in window?" in O(1).</p>
+    </details>
+
+    <details><summary>📝 Solution</summary>
+<pre><code>def length_of_longest_substring(s):   # O(n) time
+    chars, left, best = set(), 0, 0
+    for right in range(len(s)):
+        while s[right] in chars:      # shrink until unique
+            chars.remove(s[left])
+            left += 1
+        chars.add(s[right])
+        best = max(best, right - left + 1)
+    return best</code></pre>
+    </details>
+
+    <h3>Try it (JS version — watch the window)</h3>
+    <div class="card">
+      <input type="text" id="q2s" value="abcabcbb" placeholder="input string">
+      <button onclick="runQ2()">Run</button>
+      <div class="out" id="q2out">Press Run</div>
+    </div>
+    <button class="done-btn" data-done="q2">Mark section complete</button>
+  </section>
+
+  <!-- ==================== Q3 ANAGRAMS ==================== -->
+  <section id="q3">
+    <h2>Q3 — Group Anagrams <span class="tag">hashing / grouping</span></h2>
+    <div class="card">
+      <p><b>Problem:</b> Group words that are anagrams (same letters, different order).</p>
+      <p><code>["eat","tea","tan","ate","nat","bat"]</code> → <code>[["eat","tea","ate"],["tan","nat"],["bat"]]</code></p>
+    </div>
+
+    <details><summary>💡 Hint</summary>
+      <p>Anagrams share the same <b>sorted letters</b>. Use <code>"".join(sorted(word))</code> as a dict key and group under it.</p>
+    </details>
+
+    <details><summary>📝 Solution</summary>
+<pre><code>def group_anagrams(strs):             # O(n·k log k)
+    groups = {}
+    for word in strs:
+        key = "".join(sorted(word))   # "eat","tea" -> "aet"
+        groups.setdefault(key, []).append(word)
+    return list(groups.values())</code></pre>
+    </details>
+
+    <h3>Try it (JS version)</h3>
+    <div class="card">
+      <input type="text" id="q3words" value="eat, tea, tan, ate, nat, bat">
+      <button onclick="runQ3()">Run</button>
+      <div class="out" id="q3out">Press Run</div>
+    </div>
+    <button class="done-btn" data-done="q3">Mark section complete</button>
+  </section>
+
+  <!-- ==================== LLM FLASHCARDS ==================== -->
+  <section id="llm">
+    <h2>AI / LLM — 7 Open Questions</h2>
+    <p class="lead">Answer each aloud first, then click the card to reveal the model answer.</p>
+    <div id="llmcards"></div>
+    <button class="done-btn" data-done="llm">Mark section complete</button>
+  </section>
+
+  <!-- ==================== VECTORDB ==================== -->
+  <section id="vectordb">
+    <h2>VectorDB — the open question</h2>
+    <p class="lead">"What is a vector database, how does it work, and when would you use one?"</p>
+
+    <div class="card"><p><b>One-liner:</b> a DB that stores <b>embeddings</b> (vectors capturing semantic meaning) and answers <b>similarity queries</b> — "find items most similar to this query" — fast at scale via <b>ANN indexes</b>.</p></div>
+
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">Pipeline</h3>
+        <pre><code>text → embedding model → vector [768–3072 dims]
+vectors + metadata → stored in vector DB
+query → embed → similarity search → top-k</code></pre>
+        <p style="font-size:13px">Similar <b>meaning</b> ⇒ vectors are <b>close</b>, even with zero shared words.</p>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Metrics & indexes</h3>
+        <ul>
+          <li><b>Cosine similarity</b> — angle between vectors (most common for text)</li>
+          <li><b>L2 / dot product</b> — alternatives</li>
+          <li><b>HNSW</b> — graph index: fast + high recall (most common)</li>
+          <li><b>IVF</b> — cluster vectors, search nearest clusters</li>
+          <li>Brute force = exact, O(n·d), fine only when small</li>
+        </ul>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Use it for</h3>
+        <ul><li>Semantic search (meaning, not keywords)</li>
+        <li><b>RAG</b> — retrieve chunks to ground an LLM</li>
+        <li>Recommendations, dedup, image/audio similarity</li></ul>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Trade-offs</h3>
+        <ul><li>ANN = ~95–99% recall, not exact</li>
+        <li>Embedding model quality is the ceiling; can't mix models (dims must match)</li>
+        <li>Chunking strategy matters as much as the DB</li>
+        <li>Exact matches/joins → SQL; relationships → graph DB</li></ul>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--dim)">Products: Pinecone, Weaviate, Qdrant, Milvus, Chroma, FAISS, pgvector.</p>
+
+    <h3>Live demo — mini vector DB in JS</h3>
+    <div class="card">
+      <p style="font-size:13px;color:var(--dim)">Same toy char-based embeddings as <code>vectordb_demo.py</code>. Type a query, pick a filter, see top-k cosine scores.</p>
+      <input type="text" id="vdbq" value="tell me about dogs and puppies">
+      <select id="vdbfilter"><option value="">(no filter)</option><option value="animals">animals</option><option value="tech">tech</option><option value="cooking">cooking</option></select>
+      <button onclick="runVDB()">Search</button>
+      <div id="vdbout" style="margin-top:10px"></div>
+    </div>
+    <button class="done-btn" data-done="vectordb">Mark section complete</button>
+  </section>
+
+  <!-- ==================== GRAPHDB ==================== -->
+  <section id="graphdb">
+    <h2>GraphDB — the open question</h2>
+    <p class="lead">"What is a graph database, how does it work, and when vs a relational DB?"</p>
+
+    <div class="card"><p><b>One-liner:</b> a DB of <b>nodes</b> (entities) + typed <b>edges</b> (relationships), both with properties — optimized for <b>traversals</b>, which are expensive joins in SQL but O(1) pointer-chases per hop in a graph.</p></div>
+
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">Property graph model</h3>
+        <pre><code>(:Person {name:"Ben"})
+   -[:WORKS_AT {since:2021}]-> (:Company {name:"Acme"})
+   -[:KNOWS]-> (:Person {name:"Dana"})</code></pre>
+        <p style="font-size:13px">Cypher: <code>MATCH (p:Person)-[:KNOWS]->(f)-[:WORKS_AT]->(c) RETURN f, c</code></p>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Core ops</h3>
+        <ul><li><b>Traversal</b> — BFS/DFS, "friends of friends"</li>
+        <li><b>Shortest path</b> — "how are A and B connected?"</li>
+        <li><b>Centrality</b> — PageRank, influence</li>
+        <li><b>Pattern match</b> — fraud rings, cycles</li></ul>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Use it for</h3>
+        <ul><li>Social networks, recommendations</li>
+        <li>Fraud detection (shared devices/accounts)</li>
+        <li>Knowledge graphs, GraphRAG</li>
+        <li>Dependency/topology analysis</li></ul>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Trade-offs</h3>
+        <ul><li>Hard to shard (well-connected graphs don't partition)</li>
+        <li>Weaker at bulk aggregates than relational/columnar</li>
+        <li>Often sits <i>alongside</i> SQL, not replacing it</li>
+        <li>Neo4j, Neptune, Memgraph, ArangoDB</li></ul>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--dim)">Killer answer line: "friends-of-friends-of-friends = 3-way self-join in SQL vs one traversal pattern in a graph."</p>
+
+    <h3>Live demo — mini graph in JS</h3>
+    <div class="card">
+      <svg id="gsvg" width="100%" height="240" viewBox="0 0 620 240"></svg>
+      <button onclick="graphDemo('fof')">Ben's friends-of-friends (2 hops)</button>
+      <button onclick="graphDemo('path')">Shortest path Ben → Maya</button>
+      <button onclick="graphDemo('work')">Who works where</button>
+      <div class="out" id="gout">Pick an operation</div>
+    </div>
+    <button class="done-btn" data-done="graphdb">Mark section complete</button>
+  </section>
+</main>
+
+<script>
+/* ================= NAV + PROGRESS ================= */
+const sections = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('nav a')];
+const DONE_KEY = 'prep_done';
+let done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+
+function show(id) {
+  sections.forEach(s => s.classList.toggle('active', s.id === id));
+  links.forEach(a => a.classList.toggle('active', a.dataset.sec === id));
+  window.scrollTo(0, 0);
+}
+links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(a.dataset.sec); }));
+
+function refreshProgress() {
+  const ids = sections.map(s => s.id);
+  const n = ids.filter(i => done[i]).length;
+  document.getElementById('pct').textContent = Math.round(100 * n / ids.length) + '%';
+  document.getElementById('barfill').style.width = (100 * n / ids.length) + '%';
+  document.querySelectorAll('[data-tick]').forEach(t =>
+    t.textContent = done[t.dataset.tick] ? '✓' : '');
+  document.querySelectorAll('.done-btn').forEach(b => {
+    b.classList.toggle('done', !!done[b.dataset.done]);
+    b.textContent = done[b.dataset.done] ? '✓ Completed' : 'Mark section complete';
+  });
+}
+document.querySelectorAll('.done-btn').forEach(b => b.addEventListener('click', () => {
+  done[b.dataset.done] = !done[b.dataset.done];
+  localStorage.setItem(DONE_KEY, JSON.stringify(done));
+  refreshProgress();
+}));
+refreshProgress();
+
+/* ================= CODING QUESTIONS (JS ports) ================= */
+function runQ1() {
+  const nums = document.getElementById('q1nums').value.split(',').map(s => Number(s.trim()));
+  const target = Number(document.getElementById('q1target').value);
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const c = target - nums[i];
+    if (seen.has(c)) {
+      document.getElementById('q1out').textContent =
+        `nums[${seen.get(c)}] + nums[${i}] = ${c} + ${nums[i]} = ${target}\n→ return [${seen.get(c)}, ${i}]`;
+      return;
+    }
+    seen.set(nums[i], i);
+  }
+  document.getElementById('q1out').textContent = 'No pair found';
+}
+
+function runQ2() {
+  const s = document.getElementById('q2s').value;
+  const chars = new Set(); let left = 0, best = 0, bestStr = '';
+  const steps = [];
+  for (let right = 0; right < s.length; right++) {
+    while (chars.has(s[right])) { chars.delete(s[left]); left++; }
+    chars.add(s[right]);
+    const w = s.slice(left, right + 1);
+    steps.push(`window="${w}"  (left=${left}, right=${right}, len=${w.length})`);
+    if (w.length > best) { best = w.length; bestStr = w; }
+  }
+  document.getElementById('q2out').textContent =
+    steps.join('\n') + `\n\n→ answer: ${best}   ("${bestStr}")`;
+}
+
+function runQ3() {
+  const words = document.getElementById('q3words').value.split(',').map(s => s.trim()).filter(Boolean);
+  const groups = {};
+  for (const w of words) {
+    const key = [...w].sort().join('');
+    (groups[key] = groups[key] || []).push(w);
+  }
+  document.getElementById('q3out').textContent =
+    'keys: ' + Object.keys(groups).join(', ') + '\n\n' +
+    JSON.stringify(Object.values(groups));
+}
+
+/* ================= LLM FLASHCARDS ================= */
+const LLM = [
+  { q: "1. What is an LLM and how does it work?",
+    short: "A neural net trained on massive text to predict the next token — everything it does is iterated next-token prediction.",
+    body: `<ul><li>Text → tokens; model outputs a probability distribution over vocabulary, samples, repeats.</li>
+    <li><b>Pretraining</b> on raw text → <b>post-training</b>: instruction tuning (SFT) + preference optimization (RLHF).</li>
+    <li>Billions of parameters; no live knowledge — only training data + context window.</li></ul>`,
+    terms: ["parameters","next-token prediction","pretraining","RLHF","context window"] },
+
+  { q: "2. What are tokens and why does the context window matter?",
+    short: "Tokens are the sub-word chunks the model reads; the context window is the max tokens it can see at once (input + output together).",
+    body: `<ul><li>~1 token ≈ 4 chars ≈ 0.75 English words; code & non-English cost more.</li>
+    <li>Whole conversation is resent each turn → grows toward the limit; overflow = truncate/summarize.</li>
+    <li>Pricing per token; longer prompt = more cost + latency; budget room for the answer.</li>
+    <li>Why RAG exists: retrieve a few relevant tokens instead of stuffing everything in.</li></ul>`,
+    terms: ["tokenizer / BPE","context window","prompt vs completion tokens","truncation"] },
+
+  { q: "3. How does the Transformer / attention mechanism work?",
+    short: "Self-attention lets every token weigh every other token's relevance — that's how the model captures context and long-range dependencies.",
+    body: `<ul><li>Each token → embedding vector; attention uses learned <b>Query / Key / Value</b> projections.</li>
+    <li>"The animal didn't cross the street because <b>it</b> was tired" → attention links <i>it</i> to <i>animal</i>.</li>
+    <li><b>Multi-head</b> attention = several patterns in parallel; positional encodings add order.</li>
+    <li>All tokens processed in parallel → massively scalable vs RNNs; stacked layers = abstraction.</li></ul>`,
+    terms: ["self-attention","Q/K/V","multi-head attention","embedding","positional encoding"] },
+
+  { q: "4. What is prompt engineering? What techniques exist?",
+    short: "Designing the input — instructions, context, examples — to reliably get the output you want without changing the model.",
+    body: `<ul><li><b>Zero-shot</b> just ask · <b>few-shot</b> give examples · <b>system prompt</b> sets role/rules</li>
+    <li><b>Chain-of-thought</b>: "reason step by step" · <b>structured output</b>: force JSON · <b>delimiters</b> isolate data</li>
+    <li>Good context beats clever phrasing; prompts are tuned empirically — iterate.</li>
+    <li>Watch for <b>prompt injection</b>: untrusted input containing instructions.</li></ul>`,
+    terms: ["zero/few-shot","CoT","system prompt","temperature","prompt injection"] },
+
+  { q: "5. What is RAG and when should you use it?",
+    short: "Retrieval-Augmented Generation: retrieve relevant docs at query time, inject into the prompt, let the LLM answer grounded in them.",
+    body: `<ul><li><b>Ingest:</b> chunk docs → embed → store in vector DB. <b>Query:</b> embed question → top-k chunks. <b>Generate:</b> answer w/ citations.</li>
+    <li>Use for: private/fresh data, citations, reduced hallucination — cheaper than retraining.</li>
+    <li>Failure modes: bad chunking, retrieval misses (add reranking/hybrid), context overload.</li></ul>`,
+    terms: ["embeddings","vector DB","chunking","top-k","grounding"] },
+
+  { q: "6. RAG vs fine-tuning vs prompt engineering — how do you choose?",
+    short: "Prompts for behavior, RAG for knowledge, fine-tuning for style/skill — they combine.",
+    body: `<ul><li>Prompt eng: free/instant, format+reasoning, no new knowledge.</li>
+    <li>RAG: adds fresh private knowledge w/ citations; needs vector-DB infra; update = re-index.</li>
+    <li>Fine-tune: changes weights; domain style/specialized skill/smaller models; costs training; knowledge stays static.</li>
+    <li>Rule of thumb: <b>prompts → RAG → fine-tune last</b>. Fine-tuning teaches <i>how to act</i>, RAG teaches <i>facts</i>.</li></ul>`,
+    terms: ["LoRA/QLoRA","grounding vs behavior","domain adaptation"] },
+
+  { q: "7. What are hallucinations, how do you reduce them, and how do you evaluate output?",
+    short: "Fluent, confident, false output — the model optimizes for plausibility, not truth.",
+    body: `<ul><li><b>Reduce:</b> RAG + citations · "answer only from context / say I don't know" · lower temperature · verification layer · human-in-the-loop.</li>
+    <li><b>Evaluate:</b> human rubrics (gold standard) · LLM-as-a-judge · RAG metrics: faithfulness, context relevance, answer relevance.</li>
+    <li>Build an eval test set; re-run on every prompt/model/retrieval change — treat prompts like code.</li></ul>`,
+    terms: ["hallucination","grounding","temperature","faithfulness","LLM-as-a-judge"] },
+];
+const llmDiv = document.getElementById('llmcards');
+LLM.forEach((c, i) => {
+  const div = document.createElement('div');
+  div.className = 'flashcard';
+  div.innerHTML = `<div class="q"><span>${c.q}</span><span class="hint">click to reveal</span></div>
+    <div class="a"><p class="short">${c.short}</p>${c.body}
+    <div class="terms">Key terms: ${c.terms.map(t => `<code>${t}</code>`).join(' ')}</div></div>`;
+  div.addEventListener('click', () => div.classList.toggle('revealed'));
+  llmDiv.appendChild(div);
+});
+
+/* ================= VECTOR DEMO ================= */
+function embed(text) {
+  const vec = new Array(16).fill(0);
+  for (const ch of text.toLowerCase()) vec[ch.charCodeAt(0) % 16] += 1;
+  // deterministic pseudo-noise
+  let seed = 0; for (const ch of text) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  return vec.map(v => v + rnd() * 0.01);
+}
+function cosine(a, b) {
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) { dot += a[i]*b[i]; na += a[i]*a[i]; nb += b[i]*b[i]; }
+  return na && nb ? dot / Math.sqrt(na * nb) : 0;
+}
+const VDOCS = [
+  ["dogs are loyal animals", "animals"],
+  ["cats are independent animals", "animals"],
+  ["puppies are young dogs", "animals"],
+  ["python is a programming language", "tech"],
+  ["java is also a programming language", "tech"],
+  ["the recipe uses flour and sugar", "cooking"],
+].map(([text, cat]) => ({ text, cat, vec: embed(text) }));
+
+function runVDB() {
+  const q = document.getElementById('vdbq').value;
+  const filter = document.getElementById('vdbfilter').value;
+  const qv = embed(q);
+  const scored = VDOCS.filter(d => !filter || d.cat === filter)
+    .map(d => ({ ...d, score: cosine(qv, d.vec) }))
+    .sort((a, b) => b.score - a.score).slice(0, 3);
+  document.getElementById('vdbout').innerHTML = scored.map(d =>
+    `<div class="result-row"><span class="score">${d.score.toFixed(3)}</span>
+     <div class="scorebar" style="width:${Math.max(4, d.score * 260)}px"></div>
+     <span>"${d.text}" <span style="color:var(--warn)">[${d.cat}]</span></span></div>`
+  ).join('') || 'No matches after filtering';
+}
+runVDB();
+
+/* ================= GRAPH DEMO ================= */
+const GNODES = {
+  Ben:  {x: 70,  y: 60,  label: 'Person'},
+  Dana: {x: 240, y: 60,  label: 'Person'},
+  Eli:  {x: 410, y: 60,  label: 'Person'},
+  Maya: {x: 550, y: 140, label: 'Person'},
+  Acme: {x: 240, y: 190, label: 'Company'},
+  Globex:{x: 550, y: 210, label: 'Company'},
+};
+const GEDGES = [
+  ['Ben','KNOWS','Dana'], ['Dana','KNOWS','Eli'], ['Eli','KNOWS','Maya'],
+  ['Ben','WORKS_AT','Acme'], ['Eli','WORKS_AT','Acme'], ['Maya','WORKS_AT','Globex'],
+];
+function drawGraph(hlNodes = new Set(), hlEdges = new Set()) {
+  const svg = document.getElementById('gsvg');
+  let s = '<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa7c4"/></marker></defs>';
+  GEDGES.forEach(([a, t, b], i) => {
+    const A = GNODES[a], B = GNODES[b];
+    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
+    const ex = B.x - dx/len*22, ey = B.y - dy/len*22;
+    const on = hlEdges.has(i);
+    s += `<line x1="${A.x}" y1="${A.y}" x2="${ex}" y2="${ey}"
+          stroke="${on ? '#35d0a0' : '#3a4a70'}" stroke-width="${on ? 3 : 1.5}" marker-end="url(#arr)"/>`;
+    s += `<text x="${(A.x+B.x)/2}" y="${(A.y+B.y)/2 - 6}" fill="${on ? '#35d0a0' : '#9aa7c4'}" text-anchor="middle">${t}</text>`;
+  });
+  for (const [name, n] of Object.entries(GNODES)) {
+    const on = hlNodes.has(name);
+    const fill = n.label === 'Company' ? '#2a3a5f' : '#1e2a4a';
+    s += `<circle cx="${n.x}" cy="${n.y}" r="20" fill="${on ? '#35d0a0' : fill}" stroke="${on ? '#35d0a0' : '#4da3ff'}" stroke-width="2"/>`;
+    s += `<text x="${n.x}" y="${n.y+4}" text-anchor="middle" fill="${on ? '#04241a' : '#e8ecf4'}" font-weight="600">${name}</text>`;
+  }
+  svg.innerHTML = s;
+}
+function graphDemo(mode) {
+  const out = document.getElementById('gout');
+  const adj = {};
+  GEDGES.forEach(([a, t, b]) => (adj[a] = adj[a] || []).push([t, b]));
+  if (mode === 'fof') {
+    const visited = new Set(['Ben']); let frontier = ['Ben'];
+    for (let d = 0; d < 2; d++) {
+      const nxt = [];
+      for (const n of frontier) for (const [t, b] of adj[n] || [])
+        if (t === 'KNOWS' && !visited.has(b)) { visited.add(b); nxt.push(b); }
+      frontier = nxt;
+    }
+    visited.delete('Ben');
+    drawGraph(visited);
+    out.textContent = `MATCH (Ben)-[:KNOWS*1..2]->(x)\n→ ${[...visited].join(', ')}  (Ben → Dana → Eli)`;
+  } else if (mode === 'path') {
+    const queue = [['Ben', ['Ben']]], seen = new Set(['Ben']);
+    let path = null;
+    while (queue.length) {
+      const [n, p] = queue.shift();
+      if (n === 'Maya') { path = p; break; }
+      for (const [t, b] of adj[n] || []) if (!seen.has(b)) { seen.add(b); queue.push([b, [...p, b]]); }
+    }
+    const hl = new Set(path);
+    const hlE = new Set(GEDGES.map(([a, , b], i) => (path.includes(a) && path.includes(b) &&
+      Math.abs(path.indexOf(a) - path.indexOf(b)) === 1) ? i : -1).filter(i => i >= 0));
+    drawGraph(hl, hlE);
+    out.textContent = `shortestPath((Ben)-[*]-(Maya))\n→ ${path.join(' → ')}  (${path.length - 1} hops, BFS)`;
+  } else {
+    const rows = GEDGES.filter(([a, t, b]) => t === 'WORKS_AT' &&
+      GNODES[a].label === 'Person' && GNODES[b].label === 'Company');
+    drawGraph(new Set(rows.flatMap(([a, , b]) => [a, b])),
+              new Set(GEDGES.map((e, i) => e[1] === 'WORKS_AT' ? i : -1).filter(i => i >= 0)));
+    out.textContent = `MATCH (p:Person)-[:WORKS_AT]->(c:Company)\n` +
+      rows.map(([a, , b]) => `${a} → ${b}`).join('\n');
+  }
+}
+drawGraph();
+</script>
+</body>
+</html>

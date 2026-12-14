@@ -1,0 +1,61 @@
+.voice {
+  background: #153f39;
+  color: white;
+  border-radius: 16px;
+  margin: 8px 0 14px;
+  padding: 7px 6px 7px 11px;
+}
+.voiceControls,
+.voiceControls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.voiceControls button {
+  min-height: 44px;
+  min-width: 44px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.voiceControls button:hover,
+.voiceControls button[aria-expanded='true'] {
+  color: #9df2d7;
+  background: #22564d;
+}
+.voiceControls .listen {
+  gap: 6px;
+  color: #a3ffdb;
+  min-width: 74px;
+  justify-content: start;
+}
+.voiceControls input {
+  min-width: 30px;
+  flex: 1;
+  background: transparent;
+  height: 44px;
+  accent-color: #72e8be;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin: 0 8px;
+}
+.voiceControls span {
+  color: #dbede9;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.voice p {
+  color: #effaf7;
+  padding: 9px 9px 10px;
+  border-top: 1px solid #397065;
+}
+@media (max-width: 365px) {
+  .voiceControls span {
+    display: none;
+  }
+  .voiceControls input {
+    margin: 0 3px;
+  }
+}
